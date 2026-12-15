@@ -1,0 +1,4 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+SQLAlchemy==2.1.8
+bcrypt==5.0.0

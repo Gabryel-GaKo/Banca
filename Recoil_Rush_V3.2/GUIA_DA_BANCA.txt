@@ -1,0 +1,54 @@
+RECOIL RUSH  •  Guia para a demonstração
+
+Em 30 segundos
+“Meu jogo combina plataforma e tiro. Quando o jogador mira para baixo e usa
+o disparo especial, o recuo o impulsiona para cima. Criei um editor que usa
+o mesmo formato de fase da campanha. Assim, quem cria um mapa pode testá-lo
+imediatamente e salvá-lo na própria conta.”
+
+Demonstração sugerida
+1. Inicie o servidor antes da banca. Ajuste o volume e entre em Campanha.
+2. Mostre o tutorial. Pule o primeiro degrau e use F mirando para baixo.
+3. Pause. Mostre as três fases e seus objetivos. Volte ao menu.
+4. Abra Criar fases e entre em uma conta de demonstração.
+5. Importe Vale_do_Impulso.json. Use outro nome para salvar uma cópia.
+6. Coloque uma moeda em um espaço livre, teste e retorne pelo menu de pausa.
+7. Salve, abra Minhas fases e mostre a cópia. Renomeie, duplique e exclua
+   apenas a duplicata. Entre em uma segunda conta para mostrar o isolamento.
+
+Perguntas que podem surgir
+
+Como o recuo funciona?
+Em js/weapon.js, atan2 calcula o ângulo entre a origem do disparo e a mira.
+Cosseno e seno dão as componentes horizontal e vertical da direção. O método
+applyRecoil, em js/player.js, aplica o impulso no sentido contrário. O tiro
+normal tem força 1,8 e limite de recuo por eixo de 4,5. O especial usa 12,5.
+O jogo simula a física em passos de 1/60 de segundo, em js/game.js.
+
+Como a fase chega ao banco?
+O editor envia os objetos, coordenadas e objetivo em JSON usando fetch.
+js/level-storage.js escolhe POST para criar e PUT para atualizar. js/auth.js
+envia o token da sessão. No servidor, backend/main.py identifica a conta,
+valida os dados e usa SQLAlchemy para gravar no SQLite. A interface aguarda
+a resposta antes de confirmar que salvou.
+
+Como as contas se relacionam com os mapas?
+É uma relação de um para muitos. levels.owner_id referencia users.id.
+As consultas verificam o dono da fase. O mapa fica em levels.data, em JSON.
+Os dados da conta ficam em users, com a senha protegida por hash bcrypt.
+
+Como o som funciona?
+Em js/sound.js, os osciladores da Web Audio API produzem notas. Cada som
+tem seu próprio volume ao longo do tempo. Música e efeitos usam canais
+separados. As preferências ficam no localStorage. As fases ficam no SQLite.
+
+Quais são as limitações?
+O servidor é local. As sessões ficam em memória e terminam quando ele fecha.
+O progresso da campanha é salvo por conta no SQLite. As fases criadas ficam no banco.
+A verificação visual de sobreposição fica no editor. O servidor faz uma
+validação básica da estrutura do mapa.
+
+Autoria
+Explique quais decisões você tomou, quais recursos vieram de pacotes de
+sprites e como usou assistência de IA. Confira a origem e a licença dos
+recursos gráficos antes de publicar. Pratique as respostas com suas palavras.

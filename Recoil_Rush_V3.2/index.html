@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recoil Rush</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <nav id="nav">
+    <button id="brand" data-view="home">‹ Menu principal</button>
+    <div class="nav-buttons">
+      <button data-view="play">Jogo</button>
+      <button data-view="editor">Construtor de Fases</button>
+      <button data-view="levels">Minhas Fases</button>
+      <button data-view="settings">Configurações</button>
+      <button id="navLogout" class="logoutBtn" style="display:none">Sair</button>
+    </div>
+  </nav>
+
+  <section id="v-home" class="view">
+    <div class="sky" aria-hidden="true">
+      <div class="moon"></div><div class="hills"></div>
+      <div class="isle high"><img src="assets/enemies/slime/rest.png" alt=""></div>
+      <div class="isle low"><img src="assets/items/boost-out.png" alt=""></div>
+      <img class="pilot" src="assets/player/jump.png" alt="">
+      <img class="gold g1" src="assets/items/coin.png" alt="">
+      <img class="gold g2" src="assets/items/coin.png" alt="">
+      <img class="gold g3" src="assets/items/coin.png" alt="">
+    </div>
+    <div class="startBox">
+      <h1 class="wordmark">RECOIL <span>RUSH</span></h1>
+      <div class="mainActions">
+        <button data-view="play"><span>▶</span> Campanha</button>
+        <button data-view="editor"><span>✎</span> Criar fases</button>
+        <button data-view="levels"><span>▤</span> Minhas fases</button>
+        <button data-view="settings"><span>⚙</span> Configurações</button>
+        <button data-view="credits"><span>★</span> Créditos</button>
+      </div>
+    </div>
+    <button id="account">Entrar</button>
+    <button id="quickSound" aria-pressed="false">♫ Ativar som</button>
+    <div class="signature">GABRYEL BAICÔA 　/　 V. 3.2</div>
+  </section>
+  <section id="v-credits" class="view">
+    <div class="creditsText"><h2>Créditos</h2>
+    <h3>Gabryel Baicôa</h3><p>Concepção, desenvolvimento e design das fases</p>
+    <h3>Recoil Rush</h3><p>Trabalho de conclusão do curso Técnico em Informática</p>
+    <h3>Arte e som</h3><p>Sprites do projeto Recoil Rush. Música e efeitos sintetizados no navegador com a Web Audio API.</p>
+    <h3>Apoio ao desenvolvimento</h3><p>ChatGPT e Claude</p>
+    <button data-view="home">Voltar ao menu</button></div>
+  </section>
+  <section id="v-play" class="view">
+    <canvas tabindex="0" aria-label="Recoil Rush" id="game"></canvas>
+    <div id="keyNotice" role="status" hidden></div>
+    <div id="valleyHint" hidden></div>
+    <div id="hud">
+      <div id="hearts"></div><strong id="mission"></strong>
+      Moedas <b id="coins"></b><br>
+      Tiro especial
+      <div class="bar"><i id="spBar"></i></div><div id="runStats"></div>
+    </div>
+    <div id="overlay">
+      <h1>Recoil Rush</h1>
+      <p>Clique para jogar</p>
+      <small>
+        <img class="key" src="assets/ui/keys/a.png" alt="A"><img class="key" src="assets/ui/keys/d.png" alt="D"> ou <img
+          class="key" src="assets/ui/keys/arrow_left.png" alt="esquerda"><img class="key"
+          src="assets/ui/keys/arrow_right.png" alt="direita"> mover ·
+        <img class="key" src="assets/ui/keys/space.png" alt="espaço"> ou <img class="key"
+          src="assets/ui/keys/arrow_up.png" alt="cima"> pular (de novo no ar: pulo duplo) ·
+        <img class="key" src="assets/ui/keys/ctrl.png" alt="Ctrl"> ou <img class="key" src="assets/ui/keys/shift.png"
+          alt="Shift"> correr<br>
+        <img class="key" src="assets/ui/keys/mouse-move.png" alt="mouse"> mirar ·
+        <img class="key" src="assets/ui/keys/mouse-left.png" alt="clique esquerdo"> tiro ·
+        <img class="key" src="assets/ui/keys/mouse-right.png" alt="clique direito"> ou <img class="key"
+          src="assets/ui/keys/f.png" alt="F"> tiro especial (recuo forte)<br>
+        <img class="key" src="assets/ui/keys/r.png" alt="R"> reiniciar · <img class="key"
+          src="assets/ui/keys/escape.png" alt="Esc"> pausar
+      </small>
+      <div id="resultStats"></div><div id="progressText"></div>
+      <div id="chapters" aria-label="Escolher fase"></div>
+      <button id="fullPlay">Jogar em tela cheia</button>
+      <small id="keyHelp">Ctrl+W pode fechar a aba. No Firefox, use Shift + F para correr e usar o especial.</small>
+      <button id="exitBtn"></button>
+    </div>
+  </section>
+
+  <section id="v-editor" class="view">
+    <div id="toolbar">
+      <input id="lvName" placeholder="Nome da fase">
+      <button id="edNew">Nova</button>
+      <button id="edSave">Salvar</button>
+      <button id="edTest" class="primary">TESTAR FASE</button>
+      <button id="edExport">Exportar JSON</button>
+      <button id="edImport">Importar JSON</button>
+      <button id="edZoomOut">−</button><button id="edZoomIn">+</button>
+      <span id="edMsg"></span>
+    </div>
+    <div id="edBody">
+      <aside id="side">
+        <label for="objective">Objetivo da fase</label>
+        <select id="objective">
+          <option value="coin">Coletar todas as moedas</option>
+          <option value="enemy">Derrotar todos os inimigos</option>
+          <option value="both">Ambos (moedas e inimigos)</option>
+        </select>
+        <div id="goalHint"></div>
+        <h3>Objetos</h3>
+        <div class="hist"><button id="undo" title="Ctrl+Z">↶ Desfazer</button><button id="redo" title="Ctrl+Y">↷ Refazer</button></div>
+        <div id="palette"></div>
+        <button id="brush" type="button" aria-pressed="false" aria-keyshortcuts="B">Pincel (B)</button>
+        <p id="brushTip" hidden>Segure o botão esquerdo e arraste. Esc volta à seleção.</p>
+        <button id="erase" aria-pressed="false">Borracha (E)</button>
+        <details id="editorGuide"><summary>Como criar uma fase</summary>
+          <ol><li>Escolha o objetivo. Use Bloco e B para pintar o chão.</li>
+          <li>Coloque o jogador, os itens do objetivo e uma saída.</li>
+          <li>Verde indica espaço livre. Vermelho indica conflito. Use E ou arraste com o botão direito para apagar.</li>
+          <li>Esc volta à seleção. Arraste para mover. Ctrl+Z desfaz e Ctrl+Y refaz.</li>
+          <li>Teste a fase. Use Esc para voltar ao editor e salve na sua conta.</li></ol>
+        </details>
+        <h3>Propriedades</h3>
+        <div id="props">
+          <div id="pObj"></div>
+          <label>X <input id="pX" type="number"></label>
+          <label>Y <input id="pY" type="number"></label>
+          <label>Rotação <input id="pR" type="number"></label>
+          <label>Escala X <input id="pSX" type="number" step="1"></label>
+          <label>Escala Y <input id="pSY" type="number" step="1"></label>
+        </div>
+        <p class="help">Clique no mapa para adicionar. Arrastar move (Alt = sem grade). Botão direito ou Delete exclui.
+          Ctrl+C / Ctrl+V duplica. Roda do mouse: zoom. Botão do meio ou Espaço + arrastar: mover a câmera. ESC:
+          cancelar.</p>
+      </aside>
+      <div id="edWrap"><canvas id="editor"></canvas></div>
+    </div>
+  </section>
+
+  <section id="v-levels" class="view">
+    <h2>Minhas Fases</h2>
+    <div id="lvList"></div>
+  </section>
+
+  <section id="v-login" class="view">
+    <div class="loginBox">
+      <h2 id="loginTitle">Entrar</h2>
+      <p id="loginHint"></p>
+      <form id="authForm">
+        <input id="username" placeholder="Usuário" aria-label="Usuário" maxlength="64" autocomplete="username" required>
+        <input id="password" placeholder="Senha" aria-label="Senha" type="password" autocomplete="current-password" required>
+        <input id="confirmPassword" placeholder="Confirme a senha" aria-label="Confirme a senha" type="password" autocomplete="new-password">
+        <button id="authSubmit" class="primary">Entrar</button>
+        <p class="help"><a href="#" id="authSwitch">Criar conta</a></p>
+        <p id="loginErr" role="alert" style="color:#ff9797"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="v-settings" class="view">
+    <h2>Configurações</h2>
+    <div id="mix">
+      <label>Música <input type="range" id="music" min="0" max="100" value="30"><output for="music"></output></label>
+      <label>Efeitos <input type="range" id="effects" min="0" max="100" value="55"><output for="effects"></output></label>
+      <button id="mute">Silenciar tudo</button>
+      <button id="testSound">Testar efeito</button>
+    </div>
+    <p>Controles:</p>
+    <ul class="controlsList">
+      <li><img class="key" src="assets/ui/keys/a.png" alt="A"><img class="key" src="assets/ui/keys/d.png" alt="D"> ou
+        <img class="key" src="assets/ui/keys/arrow_left.png" alt="esquerda"><img class="key"
+          src="assets/ui/keys/arrow_right.png" alt="direita"> — mover</li>
+      <li><img class="key" src="assets/ui/keys/space.png" alt="espaço"> ou <img class="key"
+          src="assets/ui/keys/arrow_up.png" alt="cima"> — pular (de novo no ar: pulo duplo)</li>
+      <li><img class="key" src="assets/ui/keys/ctrl.png" alt="Ctrl"> ou <img class="key" src="assets/ui/keys/shift.png"
+          alt="Shift"> — correr</li>
+      <li><img class="key" src="assets/ui/keys/mouse-move.png" alt="mouse"> — mirar</li>
+      <li><img class="key" src="assets/ui/keys/mouse-left.png" alt="clique esquerdo"> — tiro normal · <img class="key"
+          src="assets/ui/keys/mouse-right.png" alt="clique direito"> ou <img class="key" src="assets/ui/keys/f.png"
+          alt="F"> — tiro especial</li>
+      <li><img class="key" src="assets/ui/keys/r.png" alt="R"> — reiniciar fase · <img class="key"
+          src="assets/ui/keys/escape.png" alt="Esc"> — pausar</li>
+    </ul>
+  </section>
+  <input id="fileIn" type="file" accept=".json,application/json" hidden>
+
+  <!-- Scripts clássicos (sem módulos): funciona abrindo o index.html direto. A ordem importa. -->
+  <script src="js/level.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/campaign.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/camera.js"></script>
+  <script src="js/bullet.js"></script>
+  <script src="js/weapon.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemy.js"></script>
+  <script src="js/objects.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/level-storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/editor-render.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
